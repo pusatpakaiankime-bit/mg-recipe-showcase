@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>MG Recipe Studio</title>
+  <style>
+    @font-face {
+      font-family: 'StudioSans';
+      src: url('/fonts/Inter-var.woff') format('woff');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioCN';
+      src: url('/fonts/NotoSansSC-500.woff') format('woff');
+      font-weight: 500;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioCN';
+      src: url('/fonts/NotoSansSC-700.woff') format('woff');
+      font-weight: 700;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioCN';
+      src: url('/fonts/NotoSansSC-800.woff') format('woff');
+      font-weight: 800;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioCN';
+      src: url('/fonts/NotoSansSC-900.woff') format('woff');
+      font-weight: 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioSerifEN';
+      src: url('/fonts/PlayfairDisplay-700.woff') format('woff');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioSerifEN';
+      src: url('/fonts/PlayfairDisplay-700i.woff') format('woff');
+      font-weight: 700;
+      font-style: italic;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioSerifCN';
+      src: url('/fonts/NotoSerifSC-VF.ttf') format('truetype');
+      font-weight: 400 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioMono';
+      src: url('/fonts/RobotoCondensed-var.woff') format('woff');
+      font-weight: 400 800;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'StudioKai';
+      src: url('/fonts/LXGWWenKai-500.woff') format('woff');
+      font-weight: 500;
+      font-display: block;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0a0c;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      font-family: 'StudioSans', 'StudioCN', sans-serif;
+    }
+
+    body.render-mode *,
+    body.render-mode *::before,
+    body.render-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    #stage-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #stage {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* Interactive preview bar (hidden in ?render=1 mode) */
+    #preview-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(16, 18, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      color: #f3efe6;
+      font-size: 13px;
+      z-index: 9999;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    #preview-bar button, #preview-bar select {
+      background: #232730;
+      color: #f3efe6;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    #preview-bar input[type="range"] {
+      width: 220px;
+      accent-color: #dfb15b;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <div id="stage"></div>
+  </div>
+  <div id="preview-bar">
+    <button id="btn-play">▶ Play</button>
+    <input id="time-slider" type="range" min="0" max="13" step="0.033" value="0" />
+    <span id="time-readout" style="font-variant-numeric: tabular-nums; min-width: 78px;">00:00.0</span>
+    <select id="tpl-select">
+      <option value="bento_gold">A · 暗金高级 Bento</option>
+      <option value="editorial_paper">B · 暖纸时尚杂志</option>
+      <option value="studio_pipeline">C · 深海蓝图工作流</option>
+    </select>
+  </div>
+
+  <script type="module">
+    import { FramePlayer, preloadImage } from '/core/media.js';
+    import { normalizeInputs } from '/core/motion.js';
+    import { createBentoGoldTemplate } from '/templates/bento_gold.js';
+    import { createEditorialPaperTemplate } from '/templates/editorial_paper.js';
+    import { createStudioPipelineTemplate } from '/templates/studio_pipeline.js';
+
+    const TEMPLATES = {
+      bento_gold: createBentoGoldTemplate,
+      editorial_paper: createEditorialPaperTemplate,
+      studio_pipeline: createStudioPipelineTemplate,
+    };
+
+    const params = new URLSearchParams(location.search);
+    const isRenderMode = params.get('render') === '1';
+    if (isRenderMode) document.body.classList.add('render-mode');
+
+    const stage = document.getElementById('stage');
+    let activeTemplate = null;
+    let framePlayer = null;
+    let currentSpec = null;
+
+    function fitStageToWindow() {
+      if (isRenderMode) {
+        stage.style.transform = 'none';
+        return;
+      }
+      const w = currentSpec?.width || 1080;
+      const h = currentSpec?.height || 1920;
+      const scale = Math.min((window.innerWidth - 32) / w, (window.innerHeight - 96) / h, 1);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    async function mountTemplate(spec, templateName) {
+      const factory = TEMPLATES[templateName];
+      if (!factory) {
+        throw new Error(`Unknown template "${templateName}". Available: ${Object.keys(TEMPLATES).join(', ')}`);
+      }
+      stage.innerHTML = '';
+      stage.style.width = `${spec.width || 1080}px`;
+      stage.style.height = `${spec.height || 1920}px`;
+      activeTemplate = factory(stage, spec, framePlayer);
+      await activeTemplate.mount();
+      fitStageToWindow();
+    }
+
+    async function boot() {
+      try {
+        let spec = window.RECIPE_SPEC;
+        if (!spec && params.get('spec')) {
+          const res = await fetch(params.get('spec'));
+          spec = await res.json();
+        }
+        if (!spec) {
+          throw new Error('No RECIPE_SPEC injected and no ?spec= parameter provided');
+        }
+        currentSpec = spec;
+        const tplName = params.get('template') || spec.template || 'bento_gold';
+
+        // Wait for local fonts
+        await document.fonts.ready;
+
+        // Preload static reference images
+        const inputs = normalizeInputs(spec);
+        await Promise.all(inputs.map((item) => preloadImage(item.src)));
+
+        // Initialize deterministic video frame player
+        framePlayer = new FramePlayer(spec.videoMeta);
+        await framePlayer.prepare(0);
+
+        await mountTemplate(spec, tplName);
+        activeTemplate.render(0);
+
+        window.prepare = async (t) => {
+          const vt = activeTemplate.getVideoTime ? activeTemplate.getVideoTime(t) : t;
+          await framePlayer.prepare(vt);
+        };
+        window.renderFrame = (t) => {
+          activeTemplate.render(t);
+        };
+        window.auditLayout = () => {
+          const stageRect = stage.getBoundingClientRect();
+          const issues = [];
+          const nodes = stage.querySelectorAll('[data-audit]');
+          nodes.forEach((el) => {
+            const name = el.getAttribute('data-audit');
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) return;
+            if (r.left < stageRect.left - 2 || r.right > stageRect.right + 2 || r.top < stageRect.top - 2 || r.bottom > stageRect.bottom + 2) {
+              issues.push({
+                element: name,
+                type: 'out_of_bounds',
+                rect: { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) },
+              });
+            }
+            if (el.getAttribute('data-audit-overflow') === 'check') {
+              if (el.scrollHeight > el.clientHeight + 4 || el.scrollWidth > el.clientWidth + 4) {
+                issues.push({
+                  element: name,
+                  type: 'text_overflow',
+                  scrollH: el.scrollHeight,
+                  clientH: el.clientHeight,
+                  scrollW: el.scrollWidth,
+                  clientW: el.clientWidth,
+                });
+              }
+            }
+          });
+          return { issues };
+        };
+
+        if (!isRenderMode) {
+          setupPreviewControls(spec, tplName);
+        }
+
+        window.__ready = true;
+      } catch (err) {
+        console.error(err);
+        window.__bootError = String(err?.stack || err);
+      }
+    }
+
+    function setupPreviewControls(spec, initialTpl) {
+      const bar = document.getElementById('preview-bar');
+      const btn = document.getElementById('btn-play');
+      const slider = document.getElementById('time-slider');
+      const readout = document.getElementById('time-readout');
+      const select = document.getElementById('tpl-select');
+      bar.style.display = 'flex';
+      slider.max = String(spec.duration || 13);
+      select.value = initialTpl;
+
+      let playing = false;
+      let curT = 0;
+      let lastTs = 0;
+
+      const drawAt = async (t) => {
+        curT = Math.max(0, Math.min(spec.duration || 13, t));
+        slider.value = String(curT);
+        readout.textContent = `${curT.toFixed(2)}s / ${(spec.duration || 13).toFixed(1)}s`;
+        await window.prepare(curT);
+        window.renderFrame(curT);
+      };
+
+      const tick = async (ts) => {
+        if (!playing) return;
+        if (!lastTs) lastTs = ts;
+        const dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        let next = curT + dt;
+        if (next >= (spec.duration || 13)) next = 0;
+        await drawAt(next);
+        requestAnimationFrame(tick);
+      };
+
+      btn.addEventListener('click', () => {
+        playing = !playing;
+        btn.textContent = playing ? '⏸ Pause' : '▶ Play';
+        lastTs = 0;
+        if (playing) requestAnimationFrame(tick);
+      });
+      slider.addEventListener('input', () => {
+        playing = false;
+        btn.textContent = '▶ Play';
+        drawAt(Number(slider.value));
+      });
+      select.addEventListener('change', async () => {
+        await mountTemplate(spec, select.value);
+        await drawAt(curT);
+      });
+      window.addEventListener('resize', fitStageToWindow);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

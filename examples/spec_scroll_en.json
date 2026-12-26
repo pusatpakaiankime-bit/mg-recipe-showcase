@@ -1,0 +1,55 @@
+{
+  "id": "example-scroll-en",
+  "lang": "en",
+  "template": "bento_gold",
+  "promptMode": "scroll",
+  "scrollHoldStart": 0.2,
+  "scrollHoldEnd": 0.3,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 13.0,
+  "bpm": 120,
+  "badge": "AI OUTFIT RECIPE · #1329",
+  "title": "2 Ref Photos, 1 Pants → 3 Looks",
+  "highlight": "1 Pants → 3 Looks",
+  "subtitle": "Fixed 1.15m eye-level cam · Hard cuts, zero morphing",
+  "modelLabel": "HappyWan Omni-Ref",
+  "ui": {
+    "promptSub": "Full Prompt",
+    "footerLeftLead": "THE PROMPT",
+    "footerLeftBody": "Full verbatim script · Smooth live scroll"
+  },
+  "footerRight": "Full prompt in comments",
+  "assets": {
+    "product": "assets/product.png",
+    "model": "assets/model.png",
+    "background": null,
+    "video": "assets/video_v1.mp4",
+    "audio": "assets/video_v2.mp4",
+    "productFit": "contain",
+    "productBg": "#FFFFFF",
+    "modelFit": "cover",
+    "modelFocus": "50% 18%"
+  },
+  "promptBlocks": [
+    {
+      "heading": "Setup & Subject",
+      "sub": "@Image1 + @Image2",
+      "text": "13s 9:16 vertical smartphone fashion reel: 1 pair of pants styled into 3 looks. @Image1 is the sole product; @Image2 is the sole model. Wearing the pants from frame 0.",
+      "keywords": ["@Image1", "@Image2", "frame 0"]
+    },
+    {
+      "heading": "0–3s",
+      "sub": "3-Look Flash Preview",
+      "text": "Three 1-second full-body flashes: Look A steps & claps, 1s hard cut to Look B shoulder bounce, 2s hard cut to Look C side step smiling at camera.",
+      "keywords": ["1-second", "1s hard cut", "2s hard cut"]
+    }
+  ],
+  "segments": [
+    { "start": 0.0, "end": 3.0, "tag": "3-LOOK FLASH" },
+    { "start": 3.0, "end": 6.0, "tag": "LOOK A · CASUAL" },
+    { "start": 6.0, "end": 9.0, "tag": "LOOK B · CAMPUS" },
+    { "start": 9.0, "end": 13.0, "tag": "LOOK C · OFFICE" }
+  ]
+}

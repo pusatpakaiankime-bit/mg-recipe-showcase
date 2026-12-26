@@ -1,0 +1,55 @@
+{
+  "id": "example-scroll-zh",
+  "lang": "zh",
+  "template": "bento_gold",
+  "promptMode": "scroll",
+  "scrollHoldStart": 0.2,
+  "scrollHoldEnd": 0.3,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 13.0,
+  "bpm": 120,
+  "badge": "AI 穿搭配方 · #1329",
+  "title": "两张参考图，一条裤子穿出三套造型",
+  "highlight": "穿出三套造型",
+  "subtitle": "固定 1.15m 低平机位 · 硬切换装不穿模",
+  "modelLabel": "HappyWan 全能参考",
+  "ui": {
+    "promptSub": "完整提示词",
+    "footerLeftLead": "THE PROMPT",
+    "footerLeftBody": "完整原词滚动预览 · 所见即所得"
+  },
+  "footerRight": "完整原文见评论区",
+  "assets": {
+    "product": "assets/product.png",
+    "model": "assets/model.png",
+    "background": null,
+    "video": "assets/video_v1.mp4",
+    "audio": "assets/video_v2.mp4",
+    "productFit": "contain",
+    "productBg": "#FFFFFF",
+    "modelFit": "cover",
+    "modelFocus": "50% 18%"
+  },
+  "promptBlocks": [
+    {
+      "heading": "主体与开场",
+      "sub": "图1商品 + 图2模特",
+      "text": "13秒，9:16竖屏，真人手机穿搭短视频，一条裤子三套造型。@图片1 是唯一商品，@图片2 是唯一成年女模特。第一帧已经穿好这条裤子。",
+      "keywords": ["@图片1", "@图片2", "第一帧已经穿好"]
+    },
+    {
+      "heading": "0–3秒",
+      "sub": "三套快闪预览",
+      "text": "三次全身快闪。A向前小踏一步合拍双掌，1秒切B微摆肩，2秒切C左右点步笑看镜头。",
+      "keywords": ["三次全身快闪", "1秒切B", "2秒切C"]
+    }
+  ],
+  "segments": [
+    { "start": 0.0, "end": 3.0, "tag": "三套快闪预览" },
+    { "start": 3.0, "end": 6.0, "tag": "LOOK A · 休闲穿搭" },
+    { "start": 6.0, "end": 9.0, "tag": "LOOK B · 校园穿搭" },
+    { "start": 9.0, "end": 13.0, "tag": "LOOK C · 通勤穿搭" }
+  ]
+}
